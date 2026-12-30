@@ -1,0 +1,1696 @@
+{
+  "info": {
+    "_postman_id": "2dd32550-1c8b-493f-9f48-0371bc5d5a92",
+    "name": "NeedIt - API",
+    "description": "Authentication and item management requests for the NeedIt backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "jwtToken",
+      "value": ""
+    },
+    {
+      "key": "borrowerToken",
+      "value": ""
+    },
+    {
+      "key": "ownerToken",
+      "value": ""
+    },
+    {
+      "key": "otherBorrowerToken",
+      "value": ""
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    },
+    {
+      "key": "borrowRequestId",
+      "value": ""
+    },
+    {
+      "key": "conflictingRequestId",
+      "value": ""
+    },
+    {
+      "key": "rejectRequestId",
+      "value": ""
+    },
+    {
+      "key": "cancelRequestId",
+      "value": ""
+    },
+    {
+      "key": "startDate",
+      "value": "2027-01-15T10:00:00.000Z"
+    },
+    {
+      "key": "endDate",
+      "value": "2027-01-20T10:00:00.000Z"
+    },
+    {
+      "key": "freeStartDate",
+      "value": "2027-02-10T10:00:00.000Z"
+    },
+    {
+      "key": "freeEndDate",
+      "value": "2027-02-12T10:00:00.000Z"
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "selfBorrowRequestId",
+      "value": ""
+    },
+    {
+      "key": "reviewedUserId",
+      "value": ""
+    },
+    {
+      "key": "borrowerUserId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jordan Lee\",\n  \"email\": \"jordan.lee@example.com\",\n  \"password\": \"BorrowSafe2026\",\n  \"phone\": \"555-0104\",\n  \"location\": \"Seattle\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const response = pm.response.json();",
+                  "  pm.collectionVariables.set('jwtToken', response.token);",
+                  "  pm.collectionVariables.set('borrowerToken', response.token);",
+                  "  pm.collectionVariables.set('borrowerUserId', response.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jordan.lee@example.com\",\n  \"password\": \"BorrowSafe2026\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register Owner",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Owner\",\n  \"email\": \"alex.owner@example.com\",\n  \"password\": \"BorrowSafe2026\",\n  \"location\": \"Seattle\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Register Another Borrower",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Taylor Borrower\",\n  \"email\": \"taylor.borrower@example.com\",\n  \"password\": \"BorrowSafe2026\",\n  \"location\": \"Seattle\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login as Owner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const response = pm.response.json();",
+                  "  pm.collectionVariables.set('ownerToken', response.token);",
+                  "  pm.collectionVariables.set('reviewedUserId', response.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex.owner@example.com\",\n  \"password\": \"BorrowSafe2026\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login as Another Borrower",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const response = pm.response.json();",
+                  "  pm.collectionVariables.set('otherBorrowerToken', response.token);",
+                  "  pm.collectionVariables.set('borrowerUserId', response.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"taylor.borrower@example.com\",\n  \"password\": \"BorrowSafe2026\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Items",
+      "item": [
+        {
+          "name": "Add Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const response = pm.response.json();",
+                  "  pm.collectionVariables.set('itemId', response.item._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cordless Drill\",\n  \"description\": \"18V drill with charger and case.\",\n  \"category\": \"Tools\",\n  \"images\": [\"https://example.com/cordless-drill.jpg\"],\n  \"condition\": \"Good\",\n  \"location\": \"Seattle\",\n  \"borrowingFee\": 5,\n  \"availabilityStatus\": \"Available\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Available Items",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Item by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update My Item",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"borrowingFee\": 7,\n  \"availabilityStatus\": \"Unavailable\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete My Item",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Items",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/items/my-items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "my-items"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search & Filters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Search returns a paginated result', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.items).to.be.an('array');",
+                  "  pm.expect(result.totalItems).to.be.a('number');",
+                  "  pm.expect(result.currentPage).to.be.a('number');",
+                  "  pm.expect(result.totalPages).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "name": "Search by item title",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?keyword=projector"
+              }
+            },
+            {
+              "name": "Search by description",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?keyword=charger"
+              }
+            },
+            {
+              "name": "Search by category",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?category=Electronics"
+              }
+            },
+            {
+              "name": "Filter by location",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?location=Kerala"
+              }
+            },
+            {
+              "name": "Filter by borrowing fee",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?minFee=0&maxFee=100"
+              }
+            },
+            {
+              "name": "Combine filters",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?category=Electronics&location=Kerala&availabilityStatus=Available&condition=Good&minFee=0&maxFee=100&sort=fee_asc&page=1&limit=10"
+              }
+            },
+            {
+              "name": "Sort newest first",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?sort=newest"
+              }
+            },
+            {
+              "name": "Sort oldest first",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?sort=oldest"
+              }
+            },
+            {
+              "name": "Sort lowest fee first",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?sort=fee_asc"
+              }
+            },
+            {
+              "name": "Sort highest fee first",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?sort=fee_desc"
+              }
+            },
+            {
+              "name": "Pagination page 1",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?page=1&limit=10"
+              }
+            },
+            {
+              "name": "Pagination page 2",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?page=2&limit=10"
+              }
+            },
+            {
+              "name": "Search with no matches",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/items/search?keyword=needit-nonexistent-xyz"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Borrowing Requests",
+      "description": "Set up a borrower, an owner, and a second borrower. Register/log in with the Authentication folder first; token scripts save their JWTs. Run the owner item setup, then create the main and overlapping requests before accepting either one.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStatus = {",
+              "  'Setup - Add Item as Owner': 201,",
+              "  'Create Borrow Request': 201,",
+              "  'Create Overlapping Request - Second Borrower': 201,",
+              "  'Get My Requests': 200,",
+              "  'Get Received Requests': 200,",
+              "  'Request Own Item - Expect 403': 403,",
+              "  'Request Invalid Item ID - Expect 400': 400,",
+              "  'Request Invalid Dates - Expect 400': 400,",
+              "  'Attempt to Accept Another User\\'s Request - Expect 403': 403,",
+              "  'Accept Pending Request': 200,",
+              "  'Accept Already Accepted Request - Expect 409': 409,",
+              "  'Accept Conflicting Request - Expect 409': 409,",
+              "  'Create Request for Rejection': 201,",
+              "  'Reject Pending Request': 200,",
+              "  'Create Request for Cancellation': 201,",
+              "  'Cancel Pending Request': 200",
+              "};",
+              "if (Object.prototype.hasOwnProperty.call(expectedStatus, pm.info.requestName)) {",
+              "  pm.test(`Expected HTTP ${expectedStatus[pm.info.requestName]}`, () => {",
+              "    pm.response.to.have.status(expectedStatus[pm.info.requestName]);",
+              "  });",
+              "}",
+              "const expectedAvailability = {",
+              "  'Check Unbooked Period': true,",
+              "  'Check Accepted Booking Period': false,",
+              "  'Check Non-Overlapping Period': true,",
+              "  'Check Unavailable Item': false",
+              "};",
+              "if (Object.prototype.hasOwnProperty.call(expectedAvailability, pm.info.requestName)) {",
+              "  pm.test('Availability flag matches expected result', () => {",
+              "    pm.expect(pm.response.json().available).to.eql(expectedAvailability[pm.info.requestName]);",
+              "  });",
+              "}",
+              "if (pm.info.requestName === 'Get Item Booking Calendar') {",
+              "  pm.test('Calendar contains booking date ranges only', () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.bookings).to.be.an('array');",
+              "    if (result.bookings.length > 0) {",
+              "      pm.expect(result.bookings[0]).to.have.keys('startDate', 'endDate');",
+              "    }",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Setup - Add Item as Owner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('itemId', pm.response.json().item._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Borrow Test Projector\",\n  \"description\": \"Projector for borrowing request tests.\",\n  \"category\": \"Electronics\",\n  \"location\": \"Seattle\",\n  \"borrowingFee\": 5,\n  \"availabilityStatus\": \"Available\"\n}"
+            },
+            "url": "{{baseUrl}}/api/items"
+          }
+        },
+        {
+          "name": "Create Borrow Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('borrowRequestId', pm.response.json().request._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{itemId}}\",\n  \"startDate\": \"2027-01-15T10:00:00.000Z\",\n  \"endDate\": \"2027-01-20T10:00:00.000Z\",\n  \"message\": \"May I borrow this item for a project?\"\n}"
+            },
+            "url": "{{baseUrl}}/api/borrow"
+          }
+        },
+        {
+          "name": "Create Overlapping Request - Second Borrower",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('conflictingRequestId', pm.response.json().request._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherBorrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{itemId}}\",\n  \"startDate\": \"2027-01-17T10:00:00.000Z\",\n  \"endDate\": \"2027-01-22T10:00:00.000Z\",\n  \"message\": \"Second borrower request to verify booking conflicts.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/borrow"
+          }
+        },
+        {
+          "name": "Get My Requests",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/borrow/my-requests"
+          }
+        },
+        {
+          "name": "Get Received Requests",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/borrow/received"
+          }
+        },
+        {
+          "name": "Request Own Item - Expect 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{itemId}}\",\n  \"startDate\": \"2027-02-01T10:00:00.000Z\",\n  \"endDate\": \"2027-02-02T10:00:00.000Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/borrow"
+          }
+        },
+        {
+          "name": "Request Invalid Item ID - Expect 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"not-an-object-id\",\n  \"startDate\": \"2027-02-01T10:00:00.000Z\",\n  \"endDate\": \"2027-02-02T10:00:00.000Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/borrow"
+          }
+        },
+        {
+          "name": "Request Invalid Dates - Expect 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{itemId}}\",\n  \"startDate\": \"2027-01-20T10:00:00.000Z\",\n  \"endDate\": \"2027-01-15T10:00:00.000Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/borrow"
+          }
+        },
+        {
+          "name": "Attempt to Accept Another User's Request - Expect 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherBorrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/borrow/{{borrowRequestId}}/accept"
+          }
+        },
+        {
+          "name": "Accept Pending Request",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/borrow/{{borrowRequestId}}/accept"
+          }
+        },
+        {
+          "name": "Accept Already Accepted Request - Expect 409",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/borrow/{{borrowRequestId}}/accept"
+          }
+        },
+        {
+          "name": "Accept Conflicting Request - Expect 409",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/borrow/{{conflictingRequestId}}/accept"
+          }
+        },
+        {
+          "name": "Create Request for Rejection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('rejectRequestId', pm.response.json().request._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{itemId}}\",\n  \"startDate\": \"2027-02-10T10:00:00.000Z\",\n  \"endDate\": \"2027-02-12T10:00:00.000Z\",\n  \"message\": \"Request to reject.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/borrow"
+          }
+        },
+        {
+          "name": "Reject Pending Request",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/borrow/{{rejectRequestId}}/reject"
+          }
+        },
+        {
+          "name": "Create Request for Cancellation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('cancelRequestId', pm.response.json().request._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{itemId}}\",\n  \"startDate\": \"2027-03-10T10:00:00.000Z\",\n  \"endDate\": \"2027-03-12T10:00:00.000Z\",\n  \"message\": \"Request to cancel.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/borrow"
+          }
+        },
+        {
+          "name": "Cancel Pending Request",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/borrow/{{cancelRequestId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Availability & Calendar",
+      "description": "Use the borrower token for read/check requests and the owner token for availability changes. Run the booked-period check after accepting a request in the Borrowing Requests folder.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStatus = {",
+              "  'Check Unbooked Period': 200,",
+              "  'Check Accepted Booking Period': 200,",
+              "  'Check Non-Overlapping Period': 200,",
+              "  'Get Item Booking Calendar': 200,",
+              "  'Create Conflicting Booking': 409,",
+              "  'Mark Item Unavailable as Owner': 200,",
+              "  'Check Unavailable Item': 200,",
+              "  'Restore Item Availability as Owner': 200,",
+              "  'Change Availability as Non-Owner - Expect 403': 403,",
+              "  'Check Invalid Date Range - Expect 400': 400,",
+              "  'Check Past Dates - Expect 400': 400",
+              "};",
+              "if (Object.prototype.hasOwnProperty.call(expectedStatus, pm.info.requestName)) {",
+              "  pm.test(`Expected HTTP ${expectedStatus[pm.info.requestName]}`, () => {",
+              "    pm.response.to.have.status(expectedStatus[pm.info.requestName]);",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Check Unbooked Period",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/borrow/availability/{{itemId}}?startDate={{freeStartDate}}&endDate={{freeEndDate}}"
+          }
+        },
+        {
+          "name": "Check Accepted Booking Period",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/borrow/availability/{{itemId}}?startDate={{startDate}}&endDate={{endDate}}"
+          }
+        },
+        {
+          "name": "Check Non-Overlapping Period",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/borrow/availability/{{itemId}}?startDate={{freeStartDate}}&endDate={{freeEndDate}}"
+          }
+        },
+        {
+          "name": "Get Item Booking Calendar",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/borrow/calendar/{{itemId}}"
+          }
+        },
+        {
+          "name": "Create Conflicting Booking",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{itemId}}\",\n  \"startDate\": \"{{startDate}}\",\n  \"endDate\": \"{{endDate}}\",\n  \"message\": \"This should conflict with the accepted booking.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/borrow"
+          }
+        },
+        {
+          "name": "Mark Item Unavailable as Owner",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availabilityStatus\": \"Unavailable\"\n}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}"
+          }
+        },
+        {
+          "name": "Check Unavailable Item",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/borrow/availability/{{itemId}}?startDate={{freeStartDate}}&endDate={{freeEndDate}}"
+          }
+        },
+        {
+          "name": "Restore Item Availability as Owner",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availabilityStatus\": \"Available\"\n}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}"
+          }
+        },
+        {
+          "name": "Change Availability as Non-Owner - Expect 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availabilityStatus\": \"Unavailable\"\n}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}"
+          }
+        },
+        {
+          "name": "Check Invalid Date Range - Expect 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/borrow/availability/{{itemId}}?startDate={{endDate}}&endDate={{startDate}}"
+          }
+        },
+        {
+          "name": "Check Past Dates - Expect 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwtToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/borrow/availability/{{itemId}}?startDate=2020-01-10T00:00:00.000Z&endDate=2020-01-15T00:00:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Borrowing & Return Tracking",
+      "description": "Run after accepting a request in Borrowing Requests. The owner marks the item borrowed, the borrower initiates return, and the owner confirms the return. The overdue endpoint returns an empty list unless a Borrowed or ReturnRequested record is past its end date.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStatus = {",
+              "  'Mark Accepted Request as Borrowed': 200,",
+              "  'Borrower Requests Return': 200,",
+              "  'Owner Confirms Return': 200,",
+              "  'Get Overdue Borrowings': 200",
+              "};",
+              "if (Object.prototype.hasOwnProperty.call(expectedStatus, pm.info.requestName)) {",
+              "  pm.test(`Expected HTTP ${expectedStatus[pm.info.requestName]}`, () => {",
+              "    pm.response.to.have.status(expectedStatus[pm.info.requestName]);",
+              "  });",
+              "}",
+              "const expectedBorrowStatus = {",
+              "  'Mark Accepted Request as Borrowed': 'Borrowed',",
+              "  'Borrower Requests Return': 'ReturnRequested',",
+              "  'Owner Confirms Return': 'Returned'",
+              "};",
+              "if (Object.prototype.hasOwnProperty.call(expectedBorrowStatus, pm.info.requestName)) {",
+              "  pm.test('Borrowing status transition is correct', () => {",
+              "    pm.expect(pm.response.json().request.status).to.eql(expectedBorrowStatus[pm.info.requestName]);",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Mark Accepted Request as Borrowed",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/borrow/{{borrowRequestId}}/borrow"
+          }
+        },
+        {
+          "name": "Borrower Requests Return",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/borrow/{{borrowRequestId}}/return"
+          }
+        },
+        {
+          "name": "Owner Confirms Return",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/borrow/{{borrowRequestId}}/confirm-return"
+          }
+        },
+        {
+          "name": "Get Overdue Borrowings",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/borrow/overdue"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ratings & Reviews",
+      "description": "Submit reviews only for borrow requests whose status is Returned. Register/log in the borrower and owner first. The self-review scenario requires a test BorrowRequest with borrower and owner set to the same user and status Returned; the normal API prevents creating that transaction.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStatus = {",
+              "  'Submit Valid Borrower Review': 201,",
+              "  'Submit Before Returned - Expect 409': 409,",
+              "  'Rating Below 1 - Expect 400': 400,",
+              "  'Rating Above 5 - Expect 400': 400,",
+              "  'Attempt Self-Review - Expect 400': 400,",
+              "  'Submit Duplicate Review - Expect 409': 409,",
+              "  'Get Reviews for User': 200,",
+              "  'Get Reviews for Item': 200,",
+              "  'Delete Another User Review - Expect 403': 403,",
+              "  'Delete Own Review': 200",
+              "};",
+              "if (Object.prototype.hasOwnProperty.call(expectedStatus, pm.info.requestName)) {",
+              "  pm.test(`Expected HTTP ${expectedStatus[pm.info.requestName]}`, () => {",
+              "    pm.response.to.have.status(expectedStatus[pm.info.requestName]);",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Submit Valid Borrower Review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('reviewId', pm.response.json().review._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"borrowRequestId\": \"{{borrowRequestId}}\",\n  \"rating\": 5,\n  \"comment\": \"The lender was helpful and the item was in great condition.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reviews"
+          },
+          "response": [
+            {
+              "name": "Review Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Review submitted successfully.\",\n  \"review\": {\n    \"reviewer\": { \"name\": \"Jordan Lee\" },\n    \"reviewedUser\": \"OWNER_USER_ID\",\n    \"item\": \"ITEM_ID\",\n    \"borrowRequest\": \"BORROW_REQUEST_ID\",\n    \"rating\": 5,\n    \"comment\": \"The lender was helpful and the item was in great condition.\",\n    \"reviewType\": \"Borrower\",\n    \"createdAt\": \"2027-01-20T10:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Submit Before Returned - Expect 409",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherBorrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"borrowRequestId\": \"{{conflictingRequestId}}\",\n  \"rating\": 4,\n  \"comment\": \"Not returned yet.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reviews"
+          }
+        },
+        {
+          "name": "Rating Below 1 - Expect 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"borrowRequestId\": \"{{borrowRequestId}}\",\n  \"rating\": 0\n}"
+            },
+            "url": "{{baseUrl}}/api/reviews"
+          }
+        },
+        {
+          "name": "Rating Above 5 - Expect 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"borrowRequestId\": \"{{borrowRequestId}}\",\n  \"rating\": 6\n}"
+            },
+            "url": "{{baseUrl}}/api/reviews"
+          }
+        },
+        {
+          "name": "Attempt Self-Review - Expect 400",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"borrowRequestId\": \"{{selfBorrowRequestId}}\",\n  \"rating\": 5,\n  \"comment\": \"Self-review validation test.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reviews"
+          }
+        },
+        {
+          "name": "Submit Duplicate Review - Expect 409",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"borrowRequestId\": \"{{borrowRequestId}}\",\n  \"rating\": 5,\n  \"comment\": \"Duplicate review test.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reviews"
+          }
+        },
+        {
+          "name": "Get Reviews for User",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reviews/user/{{reviewedUserId}}"
+          },
+          "response": [
+            {
+              "name": "User Reviews",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"user\": { \"id\": \"OWNER_USER_ID\", \"name\": \"Alex Owner\" },\n  \"reviews\": [\n    { \"reviewer\": { \"name\": \"Jordan Lee\" }, \"rating\": 5, \"comment\": \"Great experience.\", \"reviewType\": \"Borrower\" }\n  ],\n  \"averageRating\": 5,\n  \"totalReviews\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Reviews for Item",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reviews/item/{{itemId}}"
+          },
+          "response": [
+            {
+              "name": "Item Reviews",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"item\": { \"id\": \"ITEM_ID\", \"title\": \"Borrow Test Projector\" },\n  \"reviews\": [\n    { \"reviewer\": { \"name\": \"Jordan Lee\" }, \"rating\": 5, \"comment\": \"Great experience.\" }\n  ],\n  \"averageRating\": 5,\n  \"totalReviews\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Another User Review - Expect 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/reviews/{{reviewId}}"
+          }
+        },
+        {
+          "name": "Delete Own Review",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{borrowerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/reviews/{{reviewId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
